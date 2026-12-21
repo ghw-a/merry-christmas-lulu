@@ -1153,6 +1153,15 @@
 
   window.addEventListener('resize', function(){ resizeSnow(); resizeTree(); resizeFx(); render(); });
   window.addEventListener('load', function(){ resizeTree(); });
+  /* 仅用于无头截图的预览入口：?preview=final 直接展示成形后的最终画面（正常访问不受影响） */
+  if (/[?&]preview=final(&|$)/.test(window.location.search)){
+    document.body.classList.remove('locked');
+    gate.classList.add('gone');
+    openTime = performance.now() - 10000;
+    document.querySelectorAll('.code-poem span').forEach(function(el){ el.style.animation = 'none'; el.style.opacity = '1'; });
+    requestAnimationFrame(function(){ resizeTree(); render(); });
+  }
+
   resizeSnow();
   resizeFx();
   requestAnimationFrame(tickSnow);
