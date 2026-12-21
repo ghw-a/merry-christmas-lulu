@@ -797,7 +797,7 @@
     document.body.classList.remove('locked');
     gate.classList.add('gone');
     window.scrollTo(0, 0);
-    requestAnimationFrame(function(){ resizeTree(); });
+    requestAnimationFrame(function(){ resizeTree(); render(); });
     Music.start();
   });
 
