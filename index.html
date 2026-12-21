@@ -457,15 +457,15 @@
 
   var SMALL = window.matchMedia('(max-width: 640px)').matches;
   var RMAX = SMALL ? 0.37 : 0.50;
-  var TIERS = SMALL ? 7 : 9;
-  var FRONDS = SMALL ? 8 : 14;
-  var PER_FROND = SMALL ? 11 : 18;
-  var FILL_N = SMALL ? 110 : 240;
+  var TIERS = SMALL ? 8 : 10;
+  var FRONDS = SMALL ? 9 : 16;
+  var PER_FROND = SMALL ? 14 : 26;
+  var FILL_N = SMALL ? 300 : 800;
   var DUST_N = SMALL ? 22 : 48;
   var FIRE_N = SMALL ? 14 : 30;
   var BGSTAR_N = SMALL ? 50 : 110;
   var RIBBON_N = SMALL ? 96 : 176;
-  var HEART_N = SMALL ? 110 : 240;
+  var HEART_N = SMALL ? 260 : 600;
 
   function dustColor(u){
     var r = Math.random();
@@ -486,23 +486,26 @@
     var Rt = RMAX * Math.pow(sTier, 1.05);
     var droop = 0.034 + 0.040 * tt;
     var phase = t * 0.42;
-    for (var j = 0; j < FRONDS; j++){
-      var baseA = phase + j * Math.PI * 2 / FRONDS + (Math.random() - 0.5) * 0.16;
+    var nFronds = Math.round(FRONDS * (0.72 + 0.46 * tt));
+    var nPer = Math.round(PER_FROND * (0.72 + 0.50 * tt));
+    var sizeScale = 0.62 + 0.38 * tt;
+    for (var j = 0; j < nFronds; j++){
+      var baseA = phase + j * Math.PI * 2 / nFronds + (Math.random() - 0.5) * 0.16;
       var len = Rt * (0.90 + Math.random() * 0.16);
       var innerR = Rt * 0.10;
-      for (var q = 0; q < PER_FROND; q++){
-        var u = Math.pow((q + 0.5) / PER_FROND, 0.92) * (0.96 + Math.random() * 0.07);
+      for (var q = 0; q < nPer; q++){
+        var u = Math.pow((q + 0.5) / nPer, 0.92) * (0.96 + Math.random() * 0.07);
         var uu = Math.min(1, u);
         var rr = innerR + (len - innerR) * Math.pow(uu, 0.92);
-        rr += (Math.random() - 0.5) * (0.012 + 0.026 * tt);
-        var yy = sTier + droop * Math.pow(uu, 1.65) + (Math.random() - 0.5) * (0.030 + 0.012 * tt);
-        var aa = baseA + (Math.random() - 0.5) * 0.095;
+        rr += (Math.random() - 0.5) * (0.014 + 0.028 * tt);
+        var yy = sTier + droop * Math.pow(uu, 1.65) + (Math.random() - 0.5) * (0.034 + 0.014 * tt);
+        var aa = baseA + (Math.random() - 0.5) * 0.105;
         var isTip = u > 0.82;
         foliage.push({
           x: Math.cos(aa) * rr, z: Math.sin(aa) * rr, y: yy,
           c: dustColor(u),
-          r: (isTip && Math.random() < 0.30) ? (0.015 + Math.random() * 0.008) : (0.0065 + Math.random() * 0.0095),
-          br: (isTip ? 0.60 : 0.36) + Math.random() * 0.45,
+          r: ((isTip && Math.random() < 0.30) ? (0.019 + Math.random() * 0.012) : (0.011 + Math.random() * 0.010)) * sizeScale,
+          br: (isTip ? 0.72 : 0.52) + Math.random() * 0.42,
           ph: Math.random() * Math.PI * 2,
           tw: 0.35 + Math.random() * 0.85,
           disp: Math.random()
@@ -516,7 +519,7 @@
     var rr2 = RMAX * Math.pow(fy0, 1.05) * (0.25 + 0.75 * Math.random());
     var aa2 = Math.random() * Math.PI * 2;
     var fillCols = [BLUSH, PINK, WHITE, ORCHID, CREAM];
-    foliage.push({ x: Math.cos(aa2) * rr2, z: Math.sin(aa2) * rr2, y: fy0, c: fillCols[i % 5], r: 0.004 + Math.random() * 0.006, br: 0.12 + Math.random() * 0.18, ph: Math.random() * Math.PI * 2, tw: 0.3 + Math.random() * 0.6, disp: Math.random() });
+    foliage.push({ x: Math.cos(aa2) * rr2, z: Math.sin(aa2) * rr2, y: fy0, c: fillCols[i % 5], r: 0.006 + Math.random() * 0.008, br: 0.22 + Math.random() * 0.28, ph: Math.random() * Math.PI * 2, tw: 0.3 + Math.random() * 0.6, disp: Math.random() });
   }
 
   /* 从树脚一路盘上去的粉色流光丝带 */
@@ -537,12 +540,12 @@
     var hx = Math.pow(Math.sin(thh), 3);
     var hyNum = 13 * Math.cos(thh) - 5 * Math.cos(2 * thh) - 2 * Math.cos(3 * thh) - Math.cos(4 * thh);
     var hy = -(hyNum + 2.5) / 14.5;
-    var hq = Math.pow(Math.random(), 0.52);
-    var pxh = hx * hq * 1.06 + (Math.random() - 0.5) * 0.035;
-    var pyh = hy * hq + (Math.random() - 0.5) * 0.035;
+    var hq = Math.random() < 0.5 ? (0.90 + Math.random() * 0.10) : (Math.pow(Math.random(), 0.6) * 0.92);
+    var pxh = hx * hq * 1.06 + (Math.random() - 0.5) * 0.028;
+    var pyh = hy * hq + (Math.random() - 0.5) * 0.028;
     var rc = Math.random();
     var hc = rc < 0.24 ? WHITE : rc < 0.48 ? BLUSH : rc < 0.68 ? PINK : rc < 0.84 ? ORCHID : rc < 0.93 ? ROSE : GOLD;
-    heart.push({ x: pxh, y: pyh, c: hc, r: (Math.random() < 0.10 ? 0.020 : 0.009) + Math.random() * 0.008, br: 0.55 + Math.random() * 0.45, ph: Math.random() * Math.PI * 2, tw: 0.35 + Math.random() * 0.8, disp: Math.random() });
+    heart.push({ x: pxh, y: pyh, c: hc, r: ((Math.random() < 0.14) ? 0.026 : 0.013) + Math.random() * 0.012, br: 0.70 + Math.random() * 0.30, ph: Math.random() * Math.PI * 2, tw: 0.35 + Math.random() * 0.8, disp: Math.random() });
   }
 
   /* 地面星尘 */
@@ -658,7 +661,7 @@
         f = D / (D - rz);
         depth = Math.max(0, Math.min(1, (rz / (Rpx * spreadBase) + 1) / 2));
         twinkle = 0.60 + 0.40 * Math.sin(now * 0.0019 * (0.35 + p.tw) + p.ph);
-        alpha = p.br * twinkle * (0.32 + 0.68 * depth) * glow;
+        alpha = p.br * twinkle * (0.40 + 0.60 * depth) * glow;
         if (alpha < 0.01) continue;
         size = p.r * H * f;
         buf.push({ z: rz, sx: cx + rx * f, sy: cy + (topY + yy * H - cy) * f, d: size, a: Math.min(1, alpha), c: p.c, kind: 0 });
@@ -757,9 +760,9 @@
 
       /* 树顶那颗会呼吸的星尘爱心 */
       if (heartRaw > 0){
-        var hh = H * 0.070;
+        var hh = H * 0.075;
         var hcx = cx;
-        var hcy = topY + H * 0.085 - hh;
+        var hcy = topY + H * 0.090 - hh;
         var beat = reducedMotion ? 1 : 1 + 0.035 * Math.sin(now / 260);
         var hg = tctx.createRadialGradient(hcx, hcy, 0, hcx, hcy, hh * 2.7);
         hg.addColorStop(0, 'rgba(255,190,225,' + (0.30 * heartP * lit) + ')');
@@ -768,6 +771,23 @@
         tctx.beginPath(); tctx.arc(hcx, hcy, hh * 2.7, 0, Math.PI * 2); tctx.fill();
         var hScale = hh * beat * (0.45 + 0.55 * heartP);
         var hBase = heartP * lit;
+
+        /* 先铺一层半透明的爱心实体，让形状一眼可辨 */
+        tctx.beginPath();
+        for (var hq2 = 0; hq2 <= 72; hq2++){
+          var tq = hq2 / 72 * Math.PI * 2;
+          var qx = Math.pow(Math.sin(tq), 3) * 1.06 * hScale;
+          var qyn = 13 * Math.cos(tq) - 5 * Math.cos(2 * tq) - 2 * Math.cos(3 * tq) - Math.cos(4 * tq);
+          var qy = -(qyn + 2.5) / 14.5 * hScale;
+          if (hq2 === 0) tctx.moveTo(hcx + qx, hcy + qy); else tctx.lineTo(hcx + qx, hcy + qy);
+        }
+        tctx.closePath();
+        tctx.fillStyle = 'rgba(255,150,210,' + (0.26 * heartP * lit) + ')';
+        tctx.fill();
+        tctx.strokeStyle = 'rgba(255,190,230,' + (0.40 * heartP * lit) + ')';
+        tctx.lineWidth = Math.max(1, hh * 0.045);
+        tctx.stroke();
+
         for (k = 0; k < heart.length; k++){
           var hpt = heart[k];
           var htw = 0.62 + 0.38 * Math.sin(now * 0.0026 * (0.4 + hpt.tw) + hpt.ph);
