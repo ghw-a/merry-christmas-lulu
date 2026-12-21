@@ -103,12 +103,12 @@
 
   .hero{
     position:relative; overflow:hidden;
-    min-height:100svh;
-    display:flex; align-items:center; justify-content:center;
-    padding:46px 18px 38px;
+    height:100svh; min-height:620px;
+    display:block;
+    padding:0;
     text-align:center;
   }
-  .aurora{ position:absolute; left:-20%; right:-20%; top:-12%; height:90%; pointer-events:none; filter:blur(46px); opacity:.55; z-index:0; }
+  .aurora{ position:absolute; left:-20%; right:-20%; top:-12%; height:104%; pointer-events:none; filter:blur(46px); opacity:.68; z-index:0; }
   .aurora i{ position:absolute; display:block; border-radius:50%; }
   .aurora i:nth-child(1){ left:4%; top:6%; width:56%; height:48%; background:radial-gradient(ellipse at center, rgba(72,230,170,.55), rgba(72,230,170,0) 70%); animation:drift1 16s ease-in-out infinite alternate; }
   .aurora i:nth-child(2){ right:2%; top:20%; width:60%; height:46%; background:radial-gradient(ellipse at center, rgba(150,110,255,.55), rgba(150,110,255,0) 70%); animation:drift2 19s ease-in-out infinite alternate; }
@@ -132,25 +132,24 @@
     animation:starTwinkle 5s ease-in-out infinite alternate;
   }
   @keyframes starTwinkle{ from{ opacity:.35; } to{ opacity:.85; } }
-  .hero-in{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; width:100%; }
+  .hero-in{ position:absolute; top:0; left:0; right:0; z-index:2; padding:clamp(20px,4.2vh,42px) 16px 0; display:flex; flex-direction:column; align-items:center; width:100%; text-align:center; pointer-events:none; }
   .hero h2{
-    margin-top:12px;
-    font-size:clamp(2rem,7.2vw,3.4rem);
+    margin-top:8px;
+    font-size:clamp(1.75rem,4.4vw,2.9rem);
     line-height:1.22;
     color:#fff8ea;
     text-shadow:0 0 34px rgba(255,196,110,.28);
   }
-  .hero .sub{ margin-top:14px; color:#c9d2f2; letter-spacing:.22em; font-size:.86rem; font-family:"Brush Script MT","Segoe Script",cursive; }
+  .hero .sub{ margin-top:8px; color:#c9d2f2; letter-spacing:.22em; font-size:.8rem; font-family:"Brush Script MT","Segoe Script",cursive; }
   #tree{
-    display:block;
-    width:min(94vw,640px);
-    height:min(58vh,560px);
-    margin:4px auto 0;
+    position:absolute; inset:0; z-index:1;
+    display:block; width:100%; height:100%; margin:0;
     cursor:pointer;
     -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
   }
-  .hero-hint{ margin-top:2px; font-size:.8rem; color:rgba(255,255,255,.5); letter-spacing:.08em; }
-  .scroll-hint{ margin-top:22px; font-size:.85rem; color:rgba(255,255,255,.72); animation:bob 2.2s ease-in-out infinite; }
+  .hero-hint{ position:absolute; left:0; right:0; bottom:48px; z-index:3; margin:0; font-size:.8rem; color:rgba(255,255,255,.52); letter-spacing:.08em; pointer-events:none; }
+  .scroll-hint{ position:absolute; left:0; right:0; bottom:18px; z-index:3; margin:0; font-size:.85rem; color:rgba(255,255,255,.72); animation:bob 2.2s ease-in-out infinite; pointer-events:none; }
   @keyframes bob{ 50%{ transform:translateY(6px); } }
 
   .reveal{ opacity:0; transform:translateY(26px); transition:opacity .9s ease, transform .9s ease; }
@@ -280,8 +279,7 @@
   footer{ margin-top:54px; font-size:.78rem; color:rgba(255,255,255,.42); letter-spacing:.14em; }
 
   @media (max-width:680px){
-    #tree{ height:min(54vh,480px); }
-    .hero{ padding-top:44px; }
+    .hero h2{ font-size:clamp(1.7rem,7.4vw,2.2rem); }
     .album{ padding-top:92px; }
     .xcard-border{ padding:32px 18px 26px; }
   }
@@ -316,12 +314,12 @@
     <div class="stars" aria-hidden="true"></div>
     <div class="hero-in">
       <p class="eyebrow">2026 · 冬 · TO 璐璐</p>
-      <h2>圣诞快乐，<br><span class="gold">璐璐</span></h2>
+      <h2>圣诞快乐，<span class="gold">璐璐</span></h2>
       <p class="sub">Merry Christmas</p>
-      <canvas id="tree" aria-label="一棵会发光的圣诞树，点一下可以亮灯"></canvas>
-      <p class="hero-hint" id="treeHint">点一下圣诞树，试试亮灯和熄灯</p>
-      <p class="scroll-hint">往下翻 ↓ 还有一份礼物</p>
     </div>
+    <canvas id="tree" aria-label="一棵会发光的圣诞树，点一下可以亮灯"></canvas>
+    <p class="hero-hint" id="treeHint">点一下圣诞树，试试亮灯和熄灯</p>
+    <p class="scroll-hint">往下翻 ↓ 还有一份礼物</p>
   </section>
 
   <!-- 礼盒与贺卡 -->
@@ -420,6 +418,7 @@
   var tctx = tree.getContext('2d');
   var tw = 0, th = 0, lightsOn = true, openTime = 0, flashStart = -1e9;
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pointerX = 0, pointerTargetX = 0;
 
   /* 发光点贴图（预渲染后用加色混合叠加） */
   var COLORS = [
@@ -450,7 +449,7 @@
   var DUST_N = SMALL ? 22 : 48;
   var FIRE_N = SMALL ? 16 : 36;
   var BAUBLE_N = SMALL ? 9 : 14;
-  var RMAX = 0.43;
+  var RMAX = SMALL ? 0.37 : 0.50;
 
   /* 螺旋松针：多条螺旋臂盘出树的轮廓 */
   var foliage = [];
@@ -515,6 +514,23 @@
     fireflies.push({ a: Math.random() * Math.PI * 2, rad: 0.30 + Math.random() * 0.24, ph: Math.random() * Math.PI * 2, sp: 0.10 + Math.random() * 0.22, c: Math.random() < 0.55 ? GOLD : (Math.random() < 0.5 ? WARM : ICE) });
   }
 
+  /* 环绕树身的两圈星环（一金一冰蓝，反向旋转） */
+  var orbiters = [];
+  var RING_N = SMALL ? 70 : 150;
+  for (var i = 0; i < RING_N; i++){
+    var ring = i < RING_N / 2 ? 0 : 1;
+    var oy = ring === 0 ? 0.34 : 0.67;
+    orbiters.push({
+      y: oy + (Math.random() - 0.5) * 0.012,
+      a: Math.random() * Math.PI * 2,
+      rad: RMAX * Math.pow(oy, 1.03) * (ring === 0 ? 1.52 : 1.34) * (0.97 + Math.random() * 0.06),
+      sp: (ring === 0 ? 1 : -1) * (0.00042 + Math.random() * 0.00016),
+      ph: Math.random() * Math.PI * 2,
+      c: ring === 0 ? (Math.random() < 0.35 ? ICE : GOLD) : (Math.random() < 0.45 ? GOLD : ICE),
+      r: 0.014 + Math.random() * 0.010
+    });
+  }
+
   function resizeTree(){
     var r = tree.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return;
@@ -525,15 +541,20 @@
     tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  window.addEventListener('pointermove', function(e){
+    pointerTargetX = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth - 0.5) * 2));
+  }, { passive: true });
+
   function drawTree(now){
     if (tw > 2 && th > 2){
       tctx.clearRect(0, 0, tw, th);
       var cx = tw / 2;
-      var topY = th * 0.125;
-      var H = th * 0.68;
+      var topY = th * (SMALL ? 0.21 : 0.185);
+      var H = Math.min(th * 0.65, tw * 0.47 / (RMAX * 1.09));
       var cy = topY + H * 0.5;
       var D = H * 2.35;
-      var ang = reducedMotion ? 0.6 : now * 0.00022;
+      if (!reducedMotion) pointerX += (pointerTargetX - pointerX) * 0.045;
+      var ang = reducedMotion ? 0.6 : now * 0.00022 + pointerX * 0.6;
       var ca = Math.cos(ang), sa = Math.sin(ang);
       var intro = reducedMotion ? 1 : (openTime ? Math.min(1, Math.max(0, (now - openTime) / 1500)) : 0);
       var eIntro = 1 - Math.pow(1 - intro, 3);
@@ -646,6 +667,22 @@
       }
 
       /* 挂饰彩球 */
+      /* 星环上的光点 */
+      for (k = 0; k < orbiters.length; k++){
+        var o = orbiters[k];
+        var oa = o.a + now * o.sp;
+        px = Math.cos(oa) * o.rad * H; pz = Math.sin(oa) * o.rad * H;
+        rx = px * ca - pz * sa;
+        rz = px * sa + pz * ca;
+        f = D / (D - rz);
+        depth = Math.max(0, Math.min(1, (rz / Rpx + 1) / 2));
+        twinkle = 0.5 + 0.5 * Math.sin(now * 0.003 + o.ph);
+        alpha = (0.35 + 0.55 * twinkle) * (0.35 + 0.65 * depth) * glow * 0.85;
+        if (alpha < 0.02) continue;
+        buf.push({ z: rz, sx: cx + rx * f, sy: cy + (topY + o.y * H - cy) * f, d: o.r * H * f, a: Math.min(1, alpha), c: o.c, kind: 0 });
+      }
+
+      /* 挂饰彩球 */
       for (k = 0; k < baubles.length; k++){
         b = baubles[k];
         px = b.x * H; pz = b.z * H;
@@ -736,6 +773,18 @@
         tctx.lineWidth = 1.5 + 7 * flash;
         tctx.beginPath();
         tctx.ellipse(cx, gy, ringR, ringR * 0.27, 0, 0, Math.PI * 2);
+        tctx.stroke();
+        tctx.globalAlpha = 1;
+      }
+
+      /* 入场时从树脚荡开的光环 */
+      if (intro > 0 && intro < 1){
+        var ir = H * (0.18 + 0.75 * eIntro);
+        tctx.globalAlpha = (1 - intro) * 0.45;
+        tctx.strokeStyle = 'rgba(255,226,156,1)';
+        tctx.lineWidth = 2;
+        tctx.beginPath();
+        tctx.ellipse(cx, gy, ir, ir * 0.27, 0, 0, Math.PI * 2);
         tctx.stroke();
         tctx.globalAlpha = 1;
       }
